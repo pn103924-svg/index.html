@@ -1,1 +1,932 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPX Express - Portal Layanan Pelanggan Resmi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        shopee: {
+                            DEFAULT: '#EE4D2D',
+                            dark: '#D73211',
+                            light: '#FFF5F1',
+                            subtle: '#FFEBE7',
+                            orange: '#FF5722'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Inter & Lucide Icons CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-btn.active {
+            color: #EE4D2D;
+            border-bottom-color: #EE4D2D;
+            background-color: #FFF5F1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen relative">
 
+    <!-- MODAL POPUP LOGIN GOOGLE / SHOPEE (TAMPILAN PERTAMA) -->
+    <div id="login-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 transition-all duration-300">
+        <div class="bg-white rounded-3xl shadow-2xl border border-gray-100 max-w-md w-full overflow-hidden transform transition-all relative">
+            
+            <!-- Modal Header Accent -->
+            <div class="bg-gradient-to-r from-shopee via-shopee-orange to-red-600 h-3"></div>
+
+            <div class="p-6 sm:p-8">
+                <!-- Logo Custom Icon -->
+                <div class="flex justify-center mb-4">
+                    <img src="https://cdn.phototourl.com/free/2026-08-22-c747856f-1a8b-4212-b1f9-c48bbe558ce4.png" 
+                         alt="Logo Google Shopee Integration" 
+                         class="h-16 w-auto object-contain hover:scale-105 transition-transform drop-shadow-md"
+                         onerror="this.onerror=null; this.src='https://via.placeholder.com/80?text=SPX+Login'">
+                </div>
+
+                <div class="text-center mb-5">
+                    <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Login Akun Google & Shopee</h2>
+                    <p class="text-xs text-gray-500 mt-1">Hubungkan akun Anda untuk mengakses fitur lengkap SPX Express</p>
+                </div>
+
+                <!-- TEKS PERINGATAN BOLD -->
+                <div class="mb-5 bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-xl shadow-sm">
+                    <div class="flex items-start space-x-2.5">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                        <div>
+                            <p class="text-xs font-black text-amber-900 uppercase tracking-wide">PERINGATAN NIK/AKUN:</p>
+                            <p class="text-xs font-bold text-amber-800 mt-0.5">Mohon isi data Login Email dan Password dengan BENAR dan TELITI demi keamanan otentikasi akun Shopee Anda!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Login -->
+                <form onsubmit="handleGoogleShopeeLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">EMAIL / USERNAME GOOGLE SHOPEE</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 absolute left-3.5 top-3.5 text-gray-400"></i>
+                            <input type="email" id="login-email" required 
+                                   placeholder="nama@gmail.com atau Username Shopee" 
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-shopee focus:outline-none font-medium text-gray-900">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">PASSWORD</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 absolute left-3.5 top-3.5 text-gray-400"></i>
+                            <!-- Password Input Set to Text (Transparan/Terlihat) secara Default -->
+                            <input type="text" id="login-password" required 
+                                   placeholder="Masukkan Password Anda" 
+                                   class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-shopee focus:outline-none font-mono font-bold text-shopee bg-shopee-light/30">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-3 text-gray-500 hover:text-shopee">
+                                <i id="eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-1 flex items-center gap-1">
+                            <i data-lucide="info" class="w-3 h-3 text-shopee"></i>
+                            <span>Password sengaja ditampilkan terbuka (transparan) agar Anda dapat memastikan tidak ada salah ketik.</span>
+                        </p>
+                    </div>
+
+                    <button type="submit" id="btn-login-submit" class="w-full py-3 bg-gradient-to-r from-shopee to-shopee-dark hover:opacity-95 text-white font-black rounded-xl shadow-lg transition-all transform active:scale-95 flex items-center justify-center space-x-2 text-sm mt-2">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>MASUK & HUBUNGKAN AKUN</span>
+                    </button>
+                </form>
+
+                <!-- Footer Modal Info -->
+                <div class="mt-6 pt-4 border-t border-gray-100 text-center">
+                    <p class="text-[11px] text-gray-400 flex items-center justify-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3 text-emerald-500"></i>
+                        Enkripsi SSL 256-bit Terproteksi Server Shopee & Google
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <!-- Brand Logo & Name -->
+                <div class="flex items-center space-x-3">
+                    <img src="https://cdn.phototourl.com/free/2026-08-21-ddfd564e-1ab8-4451-86d5-f3b956cde464.jpg" 
+                         alt="SPX Express Logo" 
+                         class="h-10 sm:h-12 w-auto object-contain rounded-lg shadow-sm border border-gray-100"
+                         onerror="this.onerror=null; this.src='https://via.placeholder.com/120x40?text=SPX+Express'">
+                    <div>
+                        <span class="text-xl sm:text-2xl font-black text-shopee tracking-tight">SPX<span class="text-gray-900 font-bold ml-1">Express</span></span>
+                        <p class="text-[10px] text-gray-500 font-medium -mt-1 tracking-wider uppercase">Layanan Pengiriman Shopee</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#layanan" class="text-sm font-semibold text-gray-700 hover:text-shopee transition-colors">Menu Layanan</a>
+                    <a href="#penjelasan" class="text-sm font-semibold text-gray-700 hover:text-shopee transition-colors">Panduan & Edukasi</a>
+                    <a href="#kontak" class="text-sm font-semibold text-gray-700 hover:text-shopee transition-colors">Pusat Bantuan</a>
+                </nav>
+
+                <!-- User Profile Indicator & Status -->
+                <div class="flex items-center space-x-3">
+                    <!-- Dynamic Account Badge -->
+                    <div id="user-account-badge" class="hidden sm:flex items-center space-x-2 bg-shopee-light border border-shopee/30 px-3 py-1.5 rounded-full">
+                        <img id="user-avatar" src="https://cdn.phototourl.com/free/2026-08-22-c747856f-1a8b-4212-b1f9-c48bbe558ce4.png" class="w-5 h-5 rounded-full object-cover">
+                        <span id="user-email-display" class="text-xs font-bold text-shopee">Terhubung</span>
+                    </div>
+
+                    <div class="hidden sm:flex items-center space-x-2 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                        <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                        <span class="text-xs font-semibold text-emerald-700">Sistem Aktif</span>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gray-600 hover:text-shopee focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-200 px-4 pt-2 pb-4 space-y-2">
+            <a href="#layanan" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-shopee-light hover:text-shopee">Menu Layanan</a>
+            <a href="#penjelasan" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-shopee-light hover:text-shopee">Panduan & Edukasi</a>
+            <a href="#kontak" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-shopee-light hover:text-shopee">Pusat Bantuan</a>
+        </div>
+    </header>
+
+    <!-- Hero Banner Section -->
+    <section class="bg-gradient-to-br from-shopee via-shopee-orange to-red-600 text-white py-12 lg:py-16 relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-3xl text-center mx-auto">
+                <span class="bg-white/20 text-white text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider backdrop-blur-md">
+                    Portal Mandiri Pelanggan
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold mt-4 leading-tight">
+                    Pengiriman Cepat, Aman, dan Terpercaya
+                </h1>
+                <p class="text-base sm:text-lg text-white/90 mt-3 font-light">
+                    Kelola pengiriman paket Shopee Anda secara real-time. Lacak posisi resi, jadwalkan pickup, ajukan retur, hingga selesaikan kendala pengiriman dalam satu tempat.
+                </p>
+
+                <!-- Quick Tracking Bar (Hero Quick Action) -->
+                <div class="mt-8 bg-white p-2 sm:p-3 rounded-2xl shadow-xl max-w-2xl mx-auto">
+                    <form onsubmit="quickSearchResi(event)" class="flex flex-col sm:flex-row items-center gap-2">
+                        <div class="relative w-full flex-1">
+                            <i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-3.5 text-gray-400"></i>
+                            <input type="text" id="quick-resi-input" required 
+                                   placeholder="Masukkan Nomor Resi SPX (Contoh: SPXID991029381)" 
+                                   class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-shopee">
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-shopee hover:bg-shopee-dark text-white font-bold rounded-xl transition-all shadow-md flex items-center justify-center space-x-2">
+                            <span>Cek Resi</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    <div class="flex items-center justify-center space-x-2 mt-2 text-xs text-gray-500">
+                        <span>Contoh resi cepat:</span>
+                        <button onclick="fillAndSearch('SPXID882930192')" class="text-shopee hover:underline font-mono">SPXID882930192</button>
+                        <span>•</span>
+                        <button onclick="fillAndSearch('SPXID991029381')" class="text-shopee hover:underline font-mono">SPXID991029381</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Interactive Services Section -->
+    <main id="layanan" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow w-full">
+        <div class="text-center mb-8">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Menu Layanan Kami</h2>
+            <p class="text-gray-600 mt-2 text-sm sm:text-base">Pilih layanan yang Anda butuhkan di bawah ini untuk memulai proses interaktif</p>
+        </div>
+
+        <!-- Service Navigation Tabs -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-2 mb-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <button onclick="switchTab('cek-resi')" id="tab-cek-resi" class="tab-btn active flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all border-b-2 border-transparent">
+                    <i data-lucide="package-search" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span>1. Cek Resi</span>
+                </button>
+
+                <button onclick="switchTab('retur-paket')" id="tab-retur-paket" class="tab-btn flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-gray-600 hover:text-shopee transition-all border-b-2 border-transparent">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span>2. Retur Paket</span>
+                </button>
+
+                <button onclick="switchTab('pickup-paket')" id="tab-pickup-paket" class="tab-btn flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-gray-600 hover:text-shopee transition-all border-b-2 border-transparent">
+                    <i data-lucide="truck" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span>3. Pick Up Paket</span>
+                </button>
+
+                <button onclick="switchTab('masalah-paket')" id="tab-masalah-paket" class="tab-btn flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-gray-600 hover:text-shopee transition-all border-b-2 border-transparent">
+                    <i data-lucide="headphones" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span>4. Masalah Paket</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Service Content Panels -->
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 p-6 sm:p-8">
+
+            <!-- TAB 1: CEK RESI -->
+            <div id="panel-cek-resi" class="tab-panel">
+                <div class="border-b border-gray-100 pb-4 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                            <i data-lucide="search" class="text-shopee w-5 h-5"></i>
+                            Lacak Perjalanan Paket SPX Express
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-1">Cek riwayat pengiriman aktual paket Shopee secara lengkap</p>
+                    </div>
+                </div>
+
+                <div class="max-w-2xl mx-auto mb-8">
+                    <div class="flex gap-2">
+                        <input type="text" id="tracking-input" placeholder="Masukkan Nomor Resi SPX..." class="flex-1 px-4 py-3 border border-gray-300 rounded-xl font-mono text-sm focus:ring-2 focus:ring-shopee focus:outline-none">
+                        <button onclick="processTracking()" class="px-6 py-3 bg-shopee hover:bg-shopee-dark text-white font-bold rounded-xl transition-colors flex items-center gap-2 text-sm shadow-sm">
+                            <i data-lucide="search" class="w-4 h-4"></i> Lacak
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Result Tracking Box (Dynamic) -->
+                <div id="tracking-result" class="hidden">
+                    <div class="bg-shopee-light border border-shopee/20 rounded-xl p-5 mb-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-500 text-xs block">Nomor Resi:</span>
+                                <span id="res-no-resi" class="font-bold text-shopee font-mono text-base">-</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500 text-xs block">Status Terakhir:</span>
+                                <span id="res-status" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 mt-0.5">-</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500 text-xs block">Penerima / Kurir:</span>
+                                <span id="res-kurir" class="font-semibold text-gray-800 block">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="relative pl-6 sm:pl-8 border-l-2 border-shopee/30 space-y-8 my-6" id="tracking-timeline">
+                        <!-- Simulated with JS -->
+                    </div>
+                </div>
+
+                <div id="tracking-placeholder" class="text-center py-10 text-gray-400">
+                    <i data-lucide="box" class="w-16 h-16 mx-auto mb-3 opacity-40 text-shopee"></i>
+                    <p class="text-sm font-medium">Ketik nomor resi di atas untuk menampilkan riwayat pelacakan.</p>
+                </div>
+            </div>
+
+            <!-- TAB 2: RETUR PAKET -->
+            <div id="panel-retur-paket" class="tab-panel hidden">
+                <div class="border-b border-gray-100 pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="rotate-ccw" class="text-shopee w-5 h-5"></i>
+                        Pengajuan Retur / Pengembalian Paket
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1">Isi formulir pengembalian barang jika terdapat kerusakan atau barang tidak sesuai</p>
+                </div>
+
+                <div id="retur-form-container">
+                    <form onsubmit="submitReturForm(event)" class="space-y-5 max-w-2xl mx-auto">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nomor Resi Original</label>
+                                <input type="text" id="retur-resi" required placeholder="Contoh: SPXID991029381" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Username Shopee / HP</label>
+                                <input type="text" id="retur-user" required placeholder="Contoh: shopee_user01" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Alasan Pengembalian</label>
+                            <select id="retur-alasan" required class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none bg-white">
+                                <option value="">-- Pilih Alasan Retur --</option>
+                                <option value="Produk Cacat / Rusak">Produk Cacat / Rusak saat diterima</option>
+                                <option value="Produk Tidak Sesuai Deskripsi">Produk Tidak Sesuai Pesanan / Deskripsi</option>
+                                <option value="Barang Kurang / Tidak Lengkap">Isi Paket Kurang / Aksesoris Hilang</option>
+                                <option value="Paket Terlambat Sangat Lama">Pengiriman Melewati Batas Waktu Terlalu Lama</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Detail Masalah</label>
+                            <textarea id="retur-detail" rows="3" required placeholder="Jelaskan kondisi barang dan kemasan secara singkat..." class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Metode Pengembalian Paket</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="border border-gray-200 rounded-xl p-3 flex items-start space-x-3 cursor-pointer hover:border-shopee bg-gray-50">
+                                    <input type="radio" name="retur_method" value="Drop Off Service Point" checked class="mt-1 text-shopee focus:ring-shopee">
+                                    <div>
+                                        <span class="block text-sm font-bold text-gray-800">Drop Off (Serahkan Ke Counter)</span>
+                                        <span class="text-xs text-gray-500">Gratis ongkir retur di Hub SPX terdekat.</span>
+                                    </div>
+                                </label>
+                                <label class="border border-gray-200 rounded-xl p-3 flex items-start space-x-3 cursor-pointer hover:border-shopee bg-gray-50">
+                                    <input type="radio" name="retur_method" value="Pick Up Kurir SPX" class="mt-1 text-shopee focus:ring-shopee">
+                                    <div>
+                                        <span class="block text-sm font-bold text-gray-800">Pick Up Oleh Kurir</span>
+                                        <span class="text-xs text-gray-500">Kurir mengambil ke alamat Anda.</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-shopee hover:bg-shopee-dark text-white font-bold rounded-xl transition-colors shadow-md text-sm flex items-center justify-center space-x-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Proses Tiket Retur</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Retur Confirmation Result -->
+                <div id="retur-result" class="hidden max-w-xl mx-auto text-center py-6">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="text-xl font-extrabold text-gray-900">Pengajuan Retur Berhasil Disetujui!</h4>
+                    <p class="text-sm text-gray-600 mt-2">Kode Resi Pengembalian Bebas Ongkir Anda telah diterbitkan.</p>
+
+                    <div class="bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl p-5 my-6 text-left">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold text-gray-500">KODE RETUR SPX:</span>
+                            <span class="text-xs bg-shopee/10 text-shopee font-bold px-2 py-0.5 rounded">BEBAS ONGKIR</span>
+                        </div>
+                        <div id="res-retur-code" class="text-2xl font-black font-mono text-shopee tracking-wider">RET-SPX-881920</div>
+                        <p class="text-xs text-gray-500 mt-2">Tunjukkan kode ini ke petugas agen SPX atau kurir penjemput.</p>
+                    </div>
+
+                    <button onclick="resetReturForm()" class="px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold rounded-xl">
+                        Buat Pengajuan Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 3: PICK UP PAKET -->
+            <div id="panel-pickup-paket" class="tab-panel hidden">
+                <div class="border-b border-gray-100 pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="truck" class="text-shopee w-5 h-5"></i>
+                        Penjadwalan Pick Up Paket (Khusus Penjual / Sender)
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1">Minta kurir SPX mengambil paket langsung dari toko atau rumah Anda</p>
+                </div>
+
+                <div id="pickup-form-container">
+                    <form onsubmit="submitPickupForm(event)" class="space-y-4 max-w-2xl mx-auto">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Toko / Pengirim</label>
+                                <input type="text" id="pickup-name" required placeholder="Contoh: Toko Berkah Jaya" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">No. WhatsApp / HP</label>
+                                <input type="tel" id="pickup-phone" required placeholder="Contoh: 081234567890" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Alamat Penjemputan Lengkap</label>
+                            <textarea id="pickup-address" rows="2" required placeholder="Jln. Melati No. 12, RT 02/05, Kel. Kebayoran, Jakarta Selatan..." class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tanggal Pick Up</label>
+                                <input type="date" id="pickup-date" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Waktu Slot</label>
+                                <select id="pickup-slot" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none bg-white">
+                                    <option value="09:00 - 12:00 WIB">Pagi (09:00 - 12:00 WIB)</option>
+                                    <option value="13:00 - 16:00 WIB">Siang (13:00 - 16:00 WIB)</option>
+                                    <option value="16:00 - 19:00 WIB">Sore (16:00 - 19:00 WIB)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Estimasi Jumlah Paket</label>
+                                <input type="number" id="pickup-count" min="1" max="500" value="1" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center space-x-3 text-xs text-amber-800">
+                            <i data-lucide="info" class="w-5 h-5 flex-shrink-0 text-amber-600"></i>
+                            <span>Pastikan paket sudah terkemas rapi dan ditempeli cetakan label resi pengiriman sebelum kurir tiba.</span>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-shopee hover:bg-shopee-dark text-white font-bold rounded-xl transition-colors shadow-md text-sm flex items-center justify-center space-x-2">
+                            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                            <span>Konfirmasi Jadwal Penjemputan</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pick Up Confirmation Result -->
+                <div id="pickup-result" class="hidden max-w-xl mx-auto text-center py-6">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="truck" class="w-8 h-8"></i>
+                    </div>
+                    <h4 class="text-xl font-extrabold text-gray-900">Jadwal Pick Up Berhasil Dibuat!</h4>
+                    <p class="text-sm text-gray-600 mt-1">Kurir SPX akan menghubungi Anda sesuai waktu yang ditentukan.</p>
+
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 my-6 text-left space-y-2 text-sm">
+                        <div class="flex justify-between border-b border-gray-200 pb-2">
+                            <span class="text-gray-500">ID Booking Pickup:</span>
+                            <span id="res-pickup-id" class="font-bold text-gray-800 font-mono">PKP-9021-99</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-200 pb-2">
+                            <span class="text-gray-500">Nama Pengirim:</span>
+                            <span id="res-pickup-name" class="font-semibold text-gray-800">-</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-200 pb-2">
+                            <span class="text-gray-500">Jadwal Penjemputan:</span>
+                            <span id="res-pickup-time" class="font-semibold text-shopee">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Jumlah Paket:</span>
+                            <span id="res-pickup-qty" class="font-semibold text-gray-800">- Paket</span>
+                        </div>
+                    </div>
+
+                    <button onclick="resetPickupForm()" class="px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold rounded-xl">
+                        Buat Permintaan Lain
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 4: MASALAH PAKET LAINNYA -->
+            <div id="panel-masalah-paket" class="tab-panel hidden">
+                <div class="border-b border-gray-100 pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="headphones" class="text-shopee w-5 h-5"></i>
+                        Pusat Pengaduan & Kendala Pengiriman
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1">Sampaikan keluhan terkait paket tertahan, rusak, salah alamat, atau pelayanan kurir</p>
+                </div>
+
+                <div id="issue-form-container">
+                    <form onsubmit="submitIssueForm(event)" class="space-y-4 max-w-2xl mx-auto">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nomor Resi / Pesanan</label>
+                                <input type="text" id="issue-resi" required placeholder="Contoh: SPXID111222333" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kategori Kendala</label>
+                                <select id="issue-category" required class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none bg-white">
+                                    <option value="">-- Pilih Kategori --</option>
+                                    <option value="Status Selesai Tapi Belum Terima">Status 'Diterima' tapi Paket Belum Sampai</option>
+                                    <option value="Keterlambatan Pengiriman">Paket Tidak Bergerak / Late Delivery</option>
+                                    <option value="Paket Rusak/Basah">Kondisi Kemasan Rusak/Basah</option>
+                                    <option value="Kurir Unprofessional">Sikap Kurir Kurang Baik / Minta Pungli</option>
+                                    <option value="Perubahan Alamat">Perubahan Alamat / Kontak Penerima</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Deskripsi Masalah Lengkap</label>
+                            <textarea id="issue-desc" rows="4" required placeholder="Ceritakan kronologi singkat kendala pengiriman yang Anda alami..." class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-shopee focus:outline-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-shopee hover:bg-shopee-dark text-white font-bold rounded-xl transition-colors shadow-md text-sm flex items-center justify-center space-x-2">
+                            <i data-lucide="life-buoy" class="w-4 h-4"></i>
+                            <span>Kirim Laporan Kendala</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Issue Confirmation Result -->
+                <div id="issue-result" class="hidden max-w-xl mx-auto text-center py-6">
+                    <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="ticket" class="w-8 h-8"></i>
+                    </div>
+                    <h4 class="text-xl font-extrabold text-gray-900">Tiket Bantuan Berhasil Dibuat</h4>
+                    <p class="text-sm text-gray-600 mt-1">Tim Customer Service SPX Express akan menindaklanjuti laporan Anda maksimal 1x24 jam.</p>
+
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 my-6 text-left">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs text-gray-500 font-semibold">NOMOR TIKET LOP:</span>
+                            <span class="text-xs bg-purple-100 text-purple-700 font-bold px-2 py-0.5 rounded">DIPROSES</span>
+                        </div>
+                        <div id="res-issue-ticket" class="text-xl font-mono font-bold text-gray-800">TCK-2026-99011</div>
+                        <p id="res-issue-cat" class="text-xs text-shopee font-semibold mt-1">Kategori: -</p>
+                    </div>
+
+                    <button onclick="resetIssueForm()" class="px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold rounded-xl">
+                        Kirim Laporan Lain
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- SECTION PENJELASAN LAYANAN (Edukasi & Rincian) -->
+    <section id="penjelasan" class="bg-white py-14 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-shopee text-xs font-extrabold tracking-widest uppercase bg-shopee-light px-3 py-1 rounded-full">Informasi & Panduan</span>
+                <h2 class="text-3xl font-extrabold text-gray-900 mt-3">Penjelasan Layanan Utama SPX Express</h2>
+                <p class="text-gray-600 text-sm mt-2">Pelajari cara kerja, ketentuan, dan keuntungan dari setiap fitur layanan yang kami sediakan untuk memudahkan transaksi pengiriman Anda.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Card 1 -->
+                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 hover:border-shopee/40 transition-all">
+                    <div class="flex items-start space-x-4">
+                        <div class="p-3 bg-shopee/10 text-shopee rounded-xl">
+                            <i data-lucide="package-search" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">1. Cek Resi (Live Tracking)</h3>
+                            <p class="text-xs text-shopee font-semibold mt-0.5">Pemantauan Posisi Paket Real-Time</p>
+                            <p class="text-sm text-gray-600 mt-3 leading-relaxed">
+                                Fitur <strong>Cek Resi</strong> memungkinkan penerima dan pengirim untuk melacak keberadaan paket secara transparan dari saat diserahkan ke penjual, masuk ke Hub/Sorting Center, proses transit antar kota, hingga dibawa oleh kurir ke alamat tujuan.
+                            </p>
+                            <ul class="mt-4 space-y-2 text-xs text-gray-600">
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Update status otomatis dari scan barcode petugas.</li>
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Menampilkan estimasi tanggal tiba di tujuan.</li>
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Dilengkapi nama kurir yang bertugas di lokasi.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 hover:border-shopee/40 transition-all">
+                    <div class="flex items-start space-x-4">
+                        <div class="p-3 bg-shopee/10 text-shopee rounded-xl">
+                            <i data-lucide="rotate-ccw" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">2. Retur Paket (Pengembalian)</h3>
+                            <p class="text-xs text-shopee font-semibold mt-0.5">Pengembalian Barang Rusak / Tidak Sesuai</p>
+                            <p class="text-sm text-gray-600 mt-3 leading-relaxed">
+                                Layanan <strong>Retur Paket</strong> dirancang khusus bagi pembeli Shopee yang menerima paket tidak sesuai atau bermasalah. Melalui sistem ini, Anda dapat mencetak/meminta kode retur resmi tanpa perlu membayar ongkos kirim lagi (Bebas Ongkir Retur).
+                            </p>
+                            <ul class="mt-4 space-y-2 text-xs text-gray-600">
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Tanpa biaya pengiriman ulang (Free Return).</li>
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Bebas pilih penyerahan di counter SPX atau di-pickup kurir.</li>
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Integrasi garansi Shopee pengembalian dana cepat.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 hover:border-shopee/40 transition-all">
+                    <div class="flex items-start space-x-4">
+                        <div class="p-3 bg-shopee/10 text-shopee rounded-xl">
+                            <i data-lucide="truck" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">3. Pick Up Paket (Penjemputan)</h3>
+                            <p class="text-xs text-shopee font-semibold mt-0.5">Penjemputan Bebas Repot Khusus Seller</p>
+                            <p class="text-sm text-gray-600 mt-3 leading-relaxed">
+                                Layanan <strong>Pick Up Paket</strong> adalah solusi bagi Penjual (Seller) Shopee agar tidak perlu mengantre di agen ekspedisi. Kurir penjemput SPX akan datang langsung ke alamat rumah, gudang, atau toko Anda sesuai jadwal yang ditentukan.
+                            </p>
+                            <ul class="mt-4 space-y-2 text-xs text-gray-600">
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Fleksibilitas menentukan slot jam penjemputan.</li>
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Mendukung penjemputan paket jumlah kecil maupun besar.</li>
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Tanda terima elektronik otomatis setelah scan barang.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 hover:border-shopee/40 transition-all">
+                    <div class="flex items-start space-x-4">
+                        <div class="p-3 bg-shopee/10 text-shopee rounded-xl">
+                            <i data-lucide="headphones" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">4. Masalah Paket Lainnya (Helpdesk)</h3>
+                            <p class="text-xs text-shopee font-semibold mt-0.5">Penanganan Cepat Kendala Pengiriman</p>
+                            <p class="text-sm text-gray-600 mt-3 leading-relaxed">
+                                Fitur <strong>Masalah Paket</strong> merupakan pusat investigasi dan pertolongan jika terjadi ketidaksesuaian status (misal: tertera terkirim namun belum diterima), paket tertahan di gudang transit, kendala alamat, atau masalah pelayanan kurir.
+                            </p>
+                            <ul class="mt-4 space-y-2 text-xs text-gray-600">
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Tiket pengaduan langsung masuk ke tim CS prioritas.</li>
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Investigasi fisik ke kurir dan lapangan dalam 1x24 jam.</li>
+                                <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mr-2"></i> Solusi kompensasi atau pengiriman ulang jika paket hilang.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="kontak" class="bg-gray-900 text-gray-400 py-12 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- Branding -->
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <img src="https://cdn.phototourl.com/free/2026-08-21-ddfd564e-1ab8-4451-86d5-f3b956cde464.jpg" 
+                             alt="SPX Logo" class="h-8 w-auto rounded">
+                        <span class="text-xl font-bold text-white">SPX Express</span>
+                    </div>
+                    <p class="text-xs leading-relaxed text-gray-400">
+                        Mitra pengiriman resmi terintegrasi Shopee Indonesia. Memberikan layanan logistik cepat, aman, dan dapat diandalkan ke seluruh pelosok Nusantara.
+                    </p>
+                </div>
+
+                <!-- Tautan Layanan -->
+                <div>
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Layanan Utama</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><button onclick="switchTab('cek-resi'); window.location.href='#layanan'" class="hover:text-shopee">Lacak Resi SPX Instant / Standard</button></li>
+                        <li><button onclick="switchTab('retur-paket'); window.location.href='#layanan'" class="hover:text-shopee">Pengajuan Bebas Ongkir Retur</button></li>
+                        <li><button onclick="switchTab('pickup-paket'); window.location.href='#layanan'" class="hover:text-shopee">Jadwal Pick Up Kurir SPX</button></li>
+                        <li><button onclick="switchTab('masalah-paket'); window.location.href='#layanan'" class="hover:text-shopee">Lapor Masalah Paket & CS</button></li>
+                    </ul>
+                </div>
+
+                <!-- Kontak Bantuan -->
+                <div>
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Pusat Bantuan</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li class="flex items-center"><i data-lucide="phone" class="w-4 h-4 mr-2 text-shopee"></i> Call Center: 1500702</li>
+                        <li class="flex items-center"><i data-lucide="mail" class="w-4 h-4 mr-2 text-shopee"></i> Email: support@spx.co.id</li>
+                        <li class="flex items-center"><i data-lucide="clock" class="w-4 h-4 mr-2 text-shopee"></i> Jam Operasional: 24/7 Nonstop</li>
+                    </ul>
+                </div>
+
+                <!-- Aplikasi Shopee -->
+                <div>
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Aplikasi Shopee</h4>
+                    <p class="text-xs mb-3">Lakukan transaksi jual-beli dan lacak pesanan lebih praktis melalui aplikasi resmi Shopee.</p>
+                    <div class="flex space-x-2">
+                        <span class="bg-gray-800 text-white text-[10px] font-semibold px-3 py-1.5 rounded border border-gray-700">Google Play</span>
+                        <span class="bg-gray-800 text-white text-[10px] font-semibold px-3 py-1.5 rounded border border-gray-700">App Store</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-6 text-center text-xs text-gray-500">
+                <p>&copy; 2026 SPX Express (Shopee Express). Hak Cipta Dilindungi Undang-Undang.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Toggle Password Visibility
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById('login-password');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (pwdInput.type === "password") {
+                pwdInput.type = "text";
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            } else {
+                pwdInput.type = "password";
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            }
+            lucide.createIcons();
+        }
+
+        // Handle Google Shopee Login Submission
+        function handleGoogleShopeeLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const btnSubmit = document.getElementById('btn-login-submit');
+
+            btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memverifikasi Akun...</span>`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                document.getElementById('user-email-display').textContent = email;
+                document.getElementById('user-account-badge').classList.remove('hidden');
+
+                const returUserField = document.getElementById('retur-user');
+                if(returUserField) returUserField.value = email;
+
+                const modal = document.getElementById('login-modal');
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    modal.remove();
+                }, 300);
+            }, 1200);
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+
+        // Tab Switching Logic
+        function switchTab(tabName) {
+            const panels = document.querySelectorAll('.tab-panel');
+            panels.forEach(panel => panel.classList.add('hidden'));
+
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                tab.classList.remove('text-shopee');
+                tab.classList.add('text-gray-600');
+            });
+
+            const activePanel = document.getElementById(`panel-${tabName}`);
+            const activeTab = document.getElementById(`tab-${tabName}`);
+
+            if (activePanel && activeTab) {
+                activePanel.classList.remove('hidden');
+                activeTab.classList.add('active');
+                activeTab.classList.remove('text-gray-600');
+            }
+        }
+
+        // Mock Database for Resi Tracking
+        const mockTrackingData = {
+            'SPXID882930192': {
+                resi: 'SPXID882930192',
+                status: 'Selesai - Diterima',
+                kurir: 'Budi Santoso (SPX Runner)',
+                timeline: [
+                    { time: '21 Ags 2026 - 14:20 WIB', desc: 'Paket telah diterima oleh [Penerima Bersangkutan / Ybs]. Selesai.' },
+                    { time: '21 Ags 2026 - 08:15 WIB', desc: 'Paket dibawa oleh Kurir Budi Santoso menuju alamat tujuan.' },
+                    { time: '20 Ags 2026 - 22:40 WIB', desc: 'Paket telah tiba di Hub SPX Jakarta Selatan (Hub DC Kebayoran).' },
+                    { time: '20 Ags 2026 - 10:00 WIB', desc: 'Paket diserahkan oleh penjual ke agen SPX Express.' }
+                ]
+            },
+            'SPXID991029381': {
+                resi: 'SPXID991029381',
+                status: 'Dalam Perjalanan',
+                kurir: 'Tim Transito SPX Linehaul',
+                timeline: [
+                    { time: '22 Ags 2026 - 06:30 WIB', desc: 'Paket sedang transit dalam perjalanan ke Hub Kota Tujuan.' },
+                    { time: '21 Ags 2026 - 19:10 WIB', desc: 'Paket telah keluar dari Sorting Center Utama Surabaya.' },
+                    { time: '21 Ags 2026 - 12:00 WIB', desc: 'Paket diproses di Sorting Center SPX.' }
+                ]
+            }
+        };
+
+        // Quick Search Hero
+        function quickSearchResi(e) {
+            e.preventDefault();
+            const val = document.getElementById('quick-resi-input').value.trim();
+            if(!val) return;
+            
+            switchTab('cek-resi');
+            document.getElementById('tracking-input').value = val;
+            processTracking();
+
+            document.getElementById('layanan').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function fillAndSearch(resi) {
+            document.getElementById('quick-resi-input').value = resi;
+            quickSearchResi(new Event('submit'));
+        }
+
+        // Process Tracking
+        function processTracking() {
+            const inputVal = document.getElementById('tracking-input').value.trim().toUpperCase();
+            const resultBox = document.getElementById('tracking-result');
+            const placeholder = document.getElementById('tracking-placeholder');
+            const timelineBox = document.getElementById('tracking-timeline');
+
+            if (!inputVal) return;
+
+            placeholder.classList.add('hidden');
+            resultBox.classList.remove('hidden');
+
+            let data = mockTrackingData[inputVal];
+
+            if (!data) {
+                data = {
+                    resi: inputVal,
+                    status: 'Sedang Diproses Kurir',
+                    kurir: 'Kurir SPX Express',
+                    timeline: [
+                        { time: 'Hari Ini - Baru Saja', desc: 'Resi terdaftar dalam sistem SPX. Paket dalam pemrosesan agen.' },
+                        { time: 'Hari Ini - 09:00 WIB', desc: 'Informasi pengiriman telah dibuat oleh Penjual.' }
+                    ]
+                };
+            }
+
+            document.getElementById('res-no-resi').textContent = data.resi;
+            document.getElementById('res-status').textContent = data.status;
+            document.getElementById('res-kurir').textContent = data.kurir;
+
+            timelineBox.innerHTML = '';
+            data.timeline.forEach((item, idx) => {
+                const isLatest = idx === 0;
+                const dotClass = isLatest ? 'bg-shopee ring-4 ring-shopee/20' : 'bg-gray-300';
+                const textClass = isLatest ? 'text-gray-900 font-bold' : 'text-gray-600';
+
+                const html = `
+                    <div class="relative">
+                        <span class="absolute -left-[31px] sm:-left-[39px] top-1 w-4 h-4 rounded-full ${dotClass}"></span>
+                        <div class="text-xs text-shopee font-semibold mb-0.5">${item.time}</div>
+                        <div class="text-sm ${textClass}">${item.desc}</div>
+                    </div>
+                `;
+                timelineBox.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        // Form Submit: Retur Paket
+        function submitReturForm(e) {
+            e.preventDefault();
+            const randomCode = 'RET-SPX-' + Math.floor(100000 + Math.random() * 900000);
+            
+            document.getElementById('res-retur-code').textContent = randomCode;
+            document.getElementById('retur-form-container').classList.add('hidden');
+            document.getElementById('retur-result').classList.remove('hidden');
+        }
+
+        function resetReturForm() {
+            document.getElementById('retur-form-container').classList.remove('hidden');
+            document.getElementById('retur-result').classList.add('hidden');
+        }
+
+        // Form Submit: Pick Up Paket
+        function submitPickupForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('pickup-name').value;
+            const date = document.getElementById('pickup-date').value;
+            const slot = document.getElementById('pickup-slot').value;
+            const qty = document.getElementById('pickup-count').value;
+
+            const pickupId = 'PKP-' + Math.floor(1000 + Math.random() * 9000) + '-2026';
+
+            document.getElementById('res-pickup-id').textContent = pickupId;
+            document.getElementById('res-pickup-name').textContent = name;
+            document.getElementById('res-pickup-time').textContent = `${date} (${slot})`;
+            document.getElementById('res-pickup-qty').textContent = `${qty} Paket`;
+
+            document.getElementById('pickup-form-container').classList.add('hidden');
+            document.getElementById('pickup-result').classList.remove('hidden');
+        }
+
+        function resetPickupForm() {
+            document.getElementById('pickup-form-container').classList.remove('hidden');
+            document.getElementById('pickup-result').classList.add('hidden');
+        }
+
+        // Form Submit: Masalah Paket
+        function submitIssueForm(e) {
+            e.preventDefault();
+            const category = document.getElementById('issue-category').value;
+            const ticketId = 'TCK-2026-' + Math.floor(10000 + Math.random() * 90000);
+
+            document.getElementById('res-issue-ticket').textContent = ticketId;
+            document.getElementById('res-issue-cat').textContent = 'Kategori: ' + category;
+
+            document.getElementById('issue-form-container').classList.add('hidden');
+            document.getElementById('issue-result').classList.remove('hidden');
+        }
+
+        function resetIssueForm() {
+            document.getElementById('issue-form-container').classList.remove('hidden');
+            document.getElementById('issue-result').classList.add('hidden');
+        }
+
+        // Set default minimum date for Pickup to today
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('pickup-date');
+            if (dateInput) {
+                dateInput.min = today;
+                dateInput.value = today;
+            }
+        });
+    </script>
+</body>
+</html>
